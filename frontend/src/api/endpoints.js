@@ -14,12 +14,14 @@ export const videoAPI = {
   uploadVideo: (formData) => axios.post('/videos/upload', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
   }),
+  updateVideo: (id, data) => axios.put(`/videos/${id}`, data),
+  getMyVideos: () => axios.get('/videos/my/videos'),
   likeVideo: (id) => axios.put(`/videos/${id}/like`),
   dislikeVideo: (id) => axios.put(`/videos/${id}/dislike`),
   deleteVideo: (id) => axios.delete(`/videos/${id}`),
   getTrending: () => axios.get('/videos/trending'),
   getRecommended: (tags) => axios.get('/videos/recommended', { params: { tags } }),
-  searchVideos: (query) => axios.get('/videos/search', { params: { q: query } }),
+  search: (query) => axios.get('/videos/search', { params: { q: query } }),
 };
 
 // Channel endpoints

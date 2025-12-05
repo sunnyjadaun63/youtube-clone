@@ -268,6 +268,50 @@ const searchVideos = async (req, res) => {
   }
 };
 
+// @desc    Update video
+// @route   PUT /api/videos/:id
+// @access  Private/Creator
+const updateVideo = async (req, res) => {
+  try {
+    const { title, description, tags } = req.body;
+    const video = await Video.findById(req.params.id);
+    
+    if (!video) {
+      return res.status(404).json({ message: 'Video not found' });
+    }
+    
+    // Check if user is the creator
+    if (video.creator.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: 'Not authorized to update this video' });
+    }
+    
+    video.title = title || video.title;
+    video.description = description || video.description;
+    video.tags = tags ? tags.split(',').map(tag => tag.trim()) : video.tags;
+    
+    await video.save();
+    
+    res.json(video);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// @desc    Get creator's videos
+// @route   GET /api/videos/my-videos
+// @access  Private/Creator
+const getMyVideos = async (req, res) => {
+  try {
+    const videos = await Video.find({ creator: req.user._id })
+      .populate('channel', 'name')
+      .sort({ createdAt: -1 });
+    
+    res.json(videos);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 module.exports = {
   upload,
   uploadVideo,
@@ -276,6 +320,8 @@ module.exports = {
   likeVideo,
   dislikeVideo,
   deleteVideo,
+  updateVideo,
+  getMyVideos,
   getTrendingVideos,
   getRecommendedVideos,
   searchVideos,
